@@ -1,14 +1,30 @@
 // TRS-80 Model 100 prop up legs
 // b.kenyon.w@gmail.com
-// Initial eyeball version, not tested yet.
 
-// Deepest part of the screw pocket seems to be about 8.35mm
-// So the narrowest part of the taper here is 8.4mm so it wedges in before bottoming out.
-// The surface opening of the screw pocket is about 8.75mm
+// Segments number so that vertices land on the equator
+// to make clean transition from cylinder to sphere without hull().
+// The usual 360/n numbers like 12, 18, 36, 72 etc all bad.
+$fn = 38;
 
-// TODO idea: Add a shape on the side that fits the printer and/or serial ports
-// so you can stick the pegs onto the printer & serial ports for storage/travel.?
+LENGTH = 60;           // overall length
 
-$fn=360; // 360 facets for smooth walls
-cylinder(50,4.8,4.2);  // main body
-rotate([180,0,0]) cylinder(1.2,4.8,3.6); // foot
+// pocket slope reference
+// orignal delrin legs 8.6 x 60 with a rubber boot
+// M100 8.0 8.8 17.5
+// T102 8.0 8.8 13.5
+// T200 8.0 8.8 10.0
+// 8201 8.0 9.1 18.6
+// OM10 8.0 8.8 11.0
+
+// establist the initial slope inside the pocket
+dPocketBottom = 8.3;   // pocket bottom diameter
+dPocketTop = 9.0;      // pocket top diameter
+lPocket = 17.5;        // pocket length
+
+// project the pocket slope to rest of the length
+dFoot = dPocketBottom+((dPocketTop-dPocketBottom)*(LENGTH/lPocket));
+
+echo("dFoot",dFoot);
+
+cylinder(h=LENGTH,d1=dPocketBottom,d2=dFoot);  // main
+translate([0,0,LENGTH]) sphere(d=dFoot);       // foot
