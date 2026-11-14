@@ -1,12 +1,9 @@
 // TRS-80 Model 100 prop up legs
 // b.kenyon.w@gmail.com
 
-// Segments number so that vertices land on the equator
-// to make clean transition from cylinder to sphere without hull().
-// The usual 360/n numbers like 12, 18, 36, 72 etc all bad.
-$fn = 38;
-
-LENGTH = 60;           // overall length
+LENGTH = 60;
+HOLLOW = false;
+HOLLOW_WALL_THICKNESS = 1.5; // 0.1
 
 // pocket slope reference
 // orignal delrin legs 8.6 x 60 with a rubber boot
@@ -17,14 +14,42 @@ LENGTH = 60;           // overall length
 // OM10 8.0 8.8 11.0
 
 // establist the initial slope inside the pocket
-dPocketBottom = 8.3;   // pocket bottom diameter
-dPocketTop = 9.0;      // pocket top diameter
-lPocket = 17.5;        // pocket length
 
-// project the pocket slope to rest of the length
+// Screw pocket bottom diameter
+dPocketBottom = 8.3;
+rPocketBottom = dPocketBottom/2;
+
+// Screw pocket top diameter
+dPocketTop = 9.0;
+rPocketTop = dPocketTop/2;
+
+// Screw pocket length
+lPocket = 17.5;
+
+// Foot/End diameter from projecting the pocket slope for the total length
 dFoot = dPocketBottom+((dPocketTop-dPocketBottom)*(LENGTH/lPocket));
+rFoot = dFoot/2;
+
+/* [Hidden] */
+wt = HOLLOW_WALL_THICKNESS;
+// printer limit
+min_wall_thickness = 1.0; // 0.1
+
+// If user asks for hollow but wall thickness is out of bounds then do solid.
+SOLID =
+  (wt<min_wall_thickness) ? true :                    // wall too thin -> force solid
+  (wt>(rPocketBottom-min_wall_thickness/2)) ? true :  // wall too thick -> force solid
+  (!HOLLOW);                                          // whatever the user asked for
+
+// Number of arc segments to make vertices land on equator for clean transition from cylinder to sphere without using hull().
+$fn = 38;
+e = 0.1;
 
 echo("dFoot",dFoot);
 
-cylinder(h=LENGTH,d1=dPocketBottom,d2=dFoot);  // main
-translate([0,0,LENGTH]) sphere(d=dFoot);       // foot
+
+difference() {
+  cylinder(h=LENGTH,r1=rPocketBottom,r2=rFoot);  // main  OD
+  if (!SOLID) translate([0,0,-e]) cylinder(h=LENGTH+2*e,r1=rPocketBottom-wt,r2=rFoot-wt); // cut center ID
+}
+if (SOLID) translate([0,0,LENGTH]) sphere(r=rFoot); // foot OD
